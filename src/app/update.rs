@@ -1,8 +1,7 @@
 //Traite les événements et actualise l'état de l'application
 use super::message::Message;
 use super::state::Abt;
-
-use crate::consommation::{extraction, lecture};
+use crate::consommation::{conversion, extraction, lecture, tri};
 use crate::ui::dialogs::csv;
 
 pub fn update(state: &mut Abt, message: Message) {
@@ -18,11 +17,14 @@ pub fn update(state: &mut Abt, message: Message) {
 
                 let resultat = lecture::lire(&path)
                     .map_err(|error| format!("Erreur de lecture : {error}"))
-                    .and_then(|content| extraction::extraire(&content));
+                    .and_then(|content| extraction::extraire(&content))
+                    .and_then(conversion::convertir);
 
                 match resultat {
-                    Ok(releves) => {
-                        state.consommation_releves = releves;
+                    Ok(mut tranches) => {
+                        tri::trier(&mut tranches);
+
+                        state.consommation_releves = tranches;
                     }
 
                     Err(error) => {

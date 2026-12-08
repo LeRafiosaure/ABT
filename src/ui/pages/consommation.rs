@@ -5,11 +5,12 @@ use iced::widget::{button, column, scrollable, text};
 use iced::{Element, Length};
 
 use crate::app::message::Message;
-use crate::consommation::releve::Releve;
+use crate::consommation::controle;
+use crate::consommation::tranche::Tranche;
 
 pub fn view<'a>(
     file: Option<&Path>,
-    releves: &[Releve],
+    releves: &[Tranche],
     error: Option<&'a str>,
 ) -> Element<'a, Message> {
     let filename = file
@@ -37,16 +38,38 @@ pub fn view<'a>(
     if !releves.is_empty() {
         page = page.push(text(format!("Nombre de relevés : {}", releves.len())));
 
+        let bilan = controle::analyser(releves);
+
+        if let (Some(premiere), Some(derniere)) = (releves.first(), releves.last()) {
+            page = page
+                .push(text(format!(
+                    "Première tranche : {}",
+                    premiere.debut.format("%d/%m/%Y %H:%M")
+                )))
+                .push(text(format!(
+                    "Dernière tranche : {}",
+                    derniere.debut.format("%d/%m/%Y %H:%M")
+                )));
+        }
+
+        page = page
+            .push(text(format!("Doublons détectés : {}", bilan.doublons)))
+            .push(text(format!(
+                "Tranches manquantes détectées : {}",
+                bilan.manquantes
+            )));
         let mut apercu = column![].spacing(5);
 
-        for releve in releves.iter().take(10) {
+        for tranche in releves.iter().take(10) {
             apercu = apercu.push(text(format!(
-                "{} | {} | {} W | {}",
-                releve.date, releve.heure, releve.puissance_w, releve.nature
+                "{} | {:.4} kWh | {}",
+                tranche.debut.format("%d/%m/%Y %H:%M"),
+                tranche.consommation_kwh,
+                tranche.nature
             )));
         }
 
-        page = page.push(text("Aperçu des relevés").size(20)).push(apercu);
+        page = page.push(text("Aperçu des tranches").size(20)).push(apercu);
     }
 
     scrollable(page).width(Length::Fill).into()
