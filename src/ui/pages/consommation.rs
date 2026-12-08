@@ -5,10 +5,11 @@ use iced::widget::{button, column, scrollable, text};
 use iced::{Element, Length};
 
 use crate::app::message::Message;
+use crate::consommation::releve::Releve;
 
 pub fn view<'a>(
     file: Option<&Path>,
-    content: Option<&'a str>,
+    releves: &[Releve],
     error: Option<&'a str>,
 ) -> Element<'a, Message> {
     let filename = file
@@ -33,12 +34,19 @@ pub fn view<'a>(
         page = page.push(text(error));
     }
 
-    if let Some(content) = content {
-        let preview = content.lines().take(10).collect::<Vec<_>>().join("\n");
+    if !releves.is_empty() {
+        page = page.push(text(format!("Nombre de relevés : {}", releves.len())));
 
-        page = page
-            .push(text("Aperçu du fichier").size(20))
-            .push(text(preview).size(14));
+        let mut apercu = column![].spacing(5);
+
+        for releve in releves.iter().take(10) {
+            apercu = apercu.push(text(format!(
+                "{} | {} | {} W | {}",
+                releve.date, releve.heure, releve.puissance_w, releve.nature
+            )));
+        }
+
+        page = page.push(text("Aperçu des relevés").size(20)).push(apercu);
     }
 
     scrollable(page).width(Length::Fill).into()

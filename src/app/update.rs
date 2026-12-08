@@ -2,7 +2,7 @@
 use super::message::Message;
 use super::state::Abt;
 
-use crate::consommation::lecture;
+use crate::consommation::{extraction, lecture};
 use crate::ui::dialogs::csv;
 
 pub fn update(state: &mut Abt, message: Message) {
@@ -13,16 +13,20 @@ pub fn update(state: &mut Abt, message: Message) {
 
         Message::SelectConsommationFile => {
             if let Some(path) = csv::select() {
-                state.consommation_content = None;
+                state.consommation_releves.clear();
                 state.consommation_error = None;
 
-                match lecture::lire(&path) {
-                    Ok(content) => {
-                        state.consommation_content = Some(content);
+                let resultat = lecture::lire(&path)
+                    .map_err(|error| format!("Erreur de lecture : {error}"))
+                    .and_then(|content| extraction::extraire(&content));
+
+                match resultat {
+                    Ok(releves) => {
+                        state.consommation_releves = releves;
                     }
 
                     Err(error) => {
-                        state.consommation_error = Some(format!("Erreur de lecture : {error}"));
+                        state.consommation_error = Some(error);
                     }
                 }
 

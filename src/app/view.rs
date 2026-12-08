@@ -15,7 +15,7 @@ pub fn view(state: &Abt) -> Element<'_, Message> {
     let page_content: Element<'_, Message> = match state.active_page {
         Page::Consommation => consommation::view(
             state.consommation_file.as_deref(),
-            state.consommation_content.as_deref(),
+            &state.consommation_releves,
             state.consommation_error.as_deref(),
         ),
 
