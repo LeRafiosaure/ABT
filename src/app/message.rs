@@ -4,4 +4,5 @@ use crate::ui::page::Page;
 #[derive(Debug, Clone)]
 pub enum Message {
     Navigate(Page),
+    SelectConsommationFile,
 }
