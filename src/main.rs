@@ -1,4 +1,5 @@
 mod app;
+mod consommation;
 mod database;
 mod ui;
 

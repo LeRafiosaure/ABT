@@ -7,4 +7,6 @@ use crate::ui::page::Page;
 pub struct Abt {
     pub active_page: Page,
     pub consommation_file: Option<PathBuf>,
+    pub consommation_content: Option<String>,
+    pub consommation_error: Option<String>,
 }
